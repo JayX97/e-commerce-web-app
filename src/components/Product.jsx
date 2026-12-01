@@ -1,4 +1,18 @@
+import { useState } from 'react';
+import { useCartStore } from "../stores/CartStore";
+
 const Product = ({ product }) => {
+  const [isDisabled, setIsDisabled] = useState(false);
+  const addItem = useCartStore((state) => state.addItem);
+
+  const handleAdd = () => { // implemented to prevent duplicated store action calls after double-clicks
+    setIsDisabled(true);
+
+    setTimeout(() => {
+      setIsDisabled(false);
+    }, 100);
+  }
+
   return (
     <div className='product flex w-full px-4 py-8 gap-5 items-center border-b border-gray-400'>
       <img 
@@ -17,7 +31,14 @@ const Product = ({ product }) => {
             : <span className="text-red-600">{`Only ${product.stock} in stock! Order soon.`}</span>
           }
         </p>
-        <button className="bg-amber-400 mt-1 py-2 rounded-lg">Add to Cart</button>
+        <button 
+          onClick={() => {
+            addItem(product);
+            handleAdd();
+          }}
+          className="bg-amber-400 mt-1 py-2 rounded-lg cursor-pointer"
+          disabled={isDisabled}
+        >Add to Cart</button>
       </div>
     </div>
   )
